@@ -3,6 +3,7 @@
 Chrome 확장프로그램과 macOS Hammerspoon 연결에 필요한 실행 파일만 포함합니다.
 버전: 1.5.1. 별도 npm 설치 없이 실행할 수 있습니다.
 
+0. 소스 zip으로 다운로드
 1. ZIP을 풀고 manifest.json이 들어 있는 korail 폴더를 고정된 위치에 저장합니다.
 2. Chrome의 chrome://extensions에서 개발자 모드를 켜고 해당 폴더를 로드합니다.
 3. Hammerspoon을 /Applications에 설치하고 macOS 손쉬운 사용 권한을 허용합니다.
