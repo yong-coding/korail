@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>코레일 예매 도우미</title><link rel="stylesheet" href="style.css"></head>
+<body>
+  <header><div class="brand">K<span>·</span></div><div class="header-copy"><div class="title-row"><h1>코레일 예매 도우미</h1><button id="help-open" class="help-button" type="button" aria-label="설치 및 사용 가이드 열기" aria-haspopup="dialog" aria-controls="help-dialog" title="설치 및 사용 가이드">❓</button><button id="notify-open" class="help-button notify-button" type="button" aria-label="완료 알림 설정 가이드 열기" aria-haspopup="dialog" aria-controls="notify-dialog" title="완료 알림 설정 가이드"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" focusable="false"><path d="M10 2.9a4.6 4.6 0 0 0-4.6 4.6c0 3.3-1.1 4.2-1.1 4.2h11.4s-1.1-.9-1.1-4.2A4.6 4.6 0 0 0 10 2.9Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.4 14.5a1.7 1.7 0 0 0 3.2 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></div><p>원하는 시간의 좌석을 확인하세요</p></div></header>
+  <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+    <div class="help-heading"><h2 id="help-title">설치 및 사용 가이드</h2><button id="help-close" class="help-close" type="button" aria-label="가이드 닫기" autofocus>✕</button></div>
+    <iframe id="help-frame" title="Hammerspoon 설치·설정·상태 확인 가이드" data-src="guide.html"></iframe>
+  </dialog>
+  <dialog id="notify-dialog" class="help-dialog" aria-labelledby="notify-title">
+    <div class="help-heading"><h2 id="notify-title">완료 알림 설정 가이드</h2><button id="notify-close" class="help-close" type="button" aria-label="가이드 닫기" autofocus>✕</button></div>
+    <iframe id="notify-frame" title="ntfy·텔레그램 알림 설정 가이드" data-src="notify-guide.html"></iframe>
+  </dialog>
+  <main>
+    <section class="trip"><div class="section-top"><h2>현재 조회</h2><button id="scan" class="text-button" type="button">다시 읽기</button></div><p id="context">코레일 승차권 예매 리스트를 열어주세요.</p><select id="tab" aria-label="대상 코레일 탭"><option value="">탭을 찾는 중…</option></select></section>
+    <form id="settings">
+      <fieldset id="fields">
+        <section><div class="section-top"><h2>클릭 방식</h2><button id="bridge-status" type="button" class="text-button">연결 확인</button></div><select id="clickMode" aria-label="클릭 방식"><option value="hammerspoon">Hammerspoon 마우스 클릭</option><option value="dom">DOM 클릭 · 기존 방식</option></select><p id="bridge-message" class="hint">Hammerspoon 연결을 확인하세요.</p><p class="hint">백그라운드에서 감시하고 좌석 발견 시 Chrome을 활성화합니다. 더보기 클릭이 필요할 때도 창이 앞으로 옵니다. 긴급 중지: ⌘⌥⌃X</p></section>
+        <section><h2>반복 설정</h2><div class="grid"><label>실행 횟수<div class="input-unit"><input id="attempts" type="number" min="0" max="10000" step="1" value="100" required><span>회</span></div></label><label>실행 텀<div class="input-unit"><input id="interval" type="number" min="1" max="3600" step="0.1" value="5" required><span>초</span></div></label></div><p class="hint">0회는 무제한입니다. 전체 대상 검사 후 입력한 시간만큼 기다립니다.</p></section>
+        <section>
+          <div class="section-top"><h2>출발 시간대</h2><button id="all-hours" class="text-button" type="button">목록 전체</button></div>
+          <input id="start" type="hidden"><input id="end" type="hidden">
+          <p id="hour-summary" class="hour-summary">열차 목록을 불러오면 시간대가 표시됩니다.</p>
+          <div id="hour-scroll" class="hour-scroll" hidden>
+            <div id="hour-track" class="hour-track">
+              <div id="hour-fill" class="hour-fill"></div>
+              <button id="hour-start" type="button" class="hour-handle" role="slider" aria-label="시작 시각" aria-describedby="hour-help"></button>
+              <button id="hour-end" type="button" class="hour-handle" role="slider" aria-label="종료 시각" aria-describedby="hour-help"></button>
+              <div id="hour-ticks" class="hour-ticks" aria-hidden="true"></div>
+            </div>
+          </div>
+          <p id="hour-help" class="hint">가로로 드래그하거나 손잡이에서 방향키를 눌러 1시간 단위로 선택하세요. 종료 정각에 출발하는 열차는 다음 시간대에 포함돼요.</p>
+        </section>
+        <section><h2>좌석 조건</h2><label>좌석 종류<select id="seat"><option value="both">일반실 + 특실</option><option value="general">일반실만 · 왼쪽</option><option value="special">특실만 · 오른쪽</option></select></label><label>둘 다 가능할 때<select id="priority"><option value="general">일반실 우선</option><option value="special">특실 우선</option></select></label><label class="check"><input id="mixed" type="checkbox" checked><span>입석+좌석도 예매</span></label><p class="hint">예약대기만 가능한 좌석은 건너뜜니다.</p></section>
+        <section><div class="section-top"><h2>완료 알림</h2><button id="notify-test" type="button" class="text-button">테스트</button></div><label class="check" style="margin-top:0"><input id="notifyEnabled" type="checkbox"><span>휴대폰으로 결과 받기</span></label><label>알림 방식<select id="notifyChannel"><option value="ntfy">ntfy · 가입 없이 주제 이름만</option><option value="telegram">텔레그램 봇</option></select></label><div id="ntfy-fields"><label>알림 주제<input id="ntfyTopic" type="text" spellcheck="false" autocomplete="off" placeholder="새 주제 만들기를 누르세요"></label><button id="ntfy-new" type="button" class="text-button">새 주제 만들기</button><p class="hint">휴대폰 ntfy 앱에서 이 주제를 구독하면 알림이 옵니다. 주제 이름을 아는 사람은 알림을 볼 수 있으니 공유하지 마세요.</p></div><div id="telegram-fields" hidden><label>봇 토큰<input id="tgToken" type="text" spellcheck="false" autocomplete="off" placeholder="123456789:AA…"></label><label>채팅 ID<input id="tgChat" type="text" spellcheck="false" autocomplete="off" placeholder="자동 찾기를 누르세요"></label><button id="tg-find" type="button" class="text-button">채팅 ID 자동 찾기</button><p class="hint">텔레그램에서 봇과의 대화를 열고 <strong>시작</strong>을 누른 뒤 이 버튼을 누르면 ID가 자동으로 채워집니다. 절차는 🔔 가이드에 있습니다.</p></div><p id="notify-note" class="hint"></p></section>
+        <section><div class="section-top"><h2>대상 열차</h2><button id="all-trains" type="button" class="text-button">시간대 전체</button></div><p class="hint">선택하지 않으면 시간대 내 모든 열차를 검사합니다.</p><div id="trains" class="trains">현재 불러온 열차가 없습니다.</div><p id="coverage" class="hint"></p></section>
+      </fieldset>
+      <div class="actions"><button id="start-run" class="primary" type="submit">시작</button><button id="stop" class="stop" type="button" disabled>중지</button></div>
+    </form>
+    <p id="error" role="alert" hidden></p>
+    <section class="status-card" aria-live="polite"><div class="section-top"><h2>실행 상태</h2><span id="phase" class="badge">대기</span></div><div class="progress-line"><strong id="progress">0 <small>/ 100회</small></strong><span id="countdown"></span></div><progress id="bar" value="0" max="100"></progress><p id="message">설정을 확인한 후 시작하세요.</p><p class="hint" id="running-context" hidden></p></section>
+    <section><div class="section-top"><h2>진행 로그</h2><button id="clear-log" type="button" class="text-button">지우기</button></div><ol id="logs"><li class="empty">아직 실행 기록이 없습니다.</li></ol></section>
+    <p class="footer-note">예약 결과 화면으로 이동하면 멈춥니다. 결제는 직접 진행하세요. 차단·로그인·알 수 없는 안내창이 나오면 자동 중지합니다.</p>
+  </main>
+  <script src="../lib/core.js"></script><script src="panel.js"></script>
+</body></html>
